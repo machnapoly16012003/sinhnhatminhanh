@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas - Minh Anh 🎄</title>
+<meta name="claude:search" content="Thiệp Giáng Sinh động gửi Minh Anh: cây thông ánh vàng xoay, tuyết rơi, lời chúc viết tay và nhạc Noel.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 40%,#14284b 0%,#081226 50%,#02050d 100%);font-family:'Dancing Script',cursive;color:#fbeecb}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+.foot{position:fixed;left:0;right:0;bottom:18px;text-align:center;padding:0 14px}
+.foot h1{font:400 clamp(1.5rem,6.8vw,2.4rem)/1.25 'Great Vibes',cursive;color:#ffe3a1;text-shadow:0 0 18px rgba(255,190,80,.65)}
+.foot p{font-size:1.1rem;margin:2px 0}
+.foot .wish{font-size:.95rem;line-height:1.4;opacity:.85}
+#mute{position:fixed;top:12px;right:12px;z-index:9;width:40px;height:40px;border-radius:50%;border:1px solid #c99a4a;background:rgba(8,18,38,.8);font-size:1.1rem;cursor:pointer}
+</style>
+<button id="mute" aria-label="Bật tắt nhạc">🔇</button>
+
+
+<div class="foot">
+  <h1>Noeliuuoiii</h1>
+  <p class="wish">❤️<br>❤️❤️❤️❤️❤️❤️❤️ 🎄</p>
+</div>
+
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,cx,top_,TH,R,parts=[],snow=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function sprite(col){const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,'#fff');r.addColorStop(.18,col);r.addColorStop(.4,col+'55');r.addColorStop(1,col+'00');g.fillStyle=r;g.fillRect(0,0,64,64);return s}
+const green=['#1f9d68','#2fbf7f','#177a55'].map(sprite),gold=sprite('#ffc857'),red=sprite('#e8354f'),ice=sprite('#9fd4ff');
+const leafCols=['#3ddc84','#1fb66c','#8df0a8','#2a9d63','#c9f7a5'];let leaves=[];
+function makeLeaves(){leaves=leafCols.map(col=>{const s=document.createElement('canvas');s.width=256;s.height=72;const g=s.getContext('2d');
+  g.font="700 44px 'Dancing Script',cursive";g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=5;g.lineWidth=7;g.strokeStyle="rgba(3,18,20,.85)";g.strokeText("Minh Anh",128,36);g.fillStyle=col;g.fillText('Minh Anh',128,36);return s})}
+makeLeaves();if(document.fonts)document.fonts.load("700 44px 'Dancing Script'",'Minh Anh').then(makeLeaves,()=>{});
+function build(){
+  const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  cx=W/2;top_=Math.max(52,H*.08);TH=Math.max(150,Math.min(H-top_-240,560));R=Math.min(W*.4,TH*.42,230);parts=[];
+  // tán lá: 7 tầng, mỗi chiếc lá là một chữ Minh Anh
+  const N=340;
+  for(let i=0;i<N;i++){const p=Math.sqrt((i+.5)/N),tier=(p*7)%1;
+    parts.push({a:i*2.39996,r:p*R*(.5+.5*tier)*rnd(.82,1),y:p*TH+rnd(-4,4),s:(7+p*5)*Math.max(.85,R/160),leaf:i%5,t:rnd(0,7),al:1,tilt:rnd(-.3,.3)})}
+  // hai dải ruy băng ánh sáng
+  for(let k=0;k<2;k++)for(let i=0;i<120;i++){const p=i/120;
+    parts.push({a:p*22+k*Math.PI,r:p*R*1.04+3,y:p*TH,s:k?8:10,img:()=>k?ice:gold,t:i*.25,al:.95})}
+  // châu trang trí
+  for(let i=0;i<34;i++){const p=(i+2)/36;parts.push({a:i*2.4,r:p*R*.92,y:p*TH,s:rnd(17,23),img:()=>i%2?red:gold,t:rnd(0,7),al:1})}
+  snow=Array.from({length:110},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(.6,2.6),v:rnd(.3,1.1),t:rnd(0,7)}));
+}
+function star(px,py,o,i){x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?i:o;x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r)}x.closePath();x.fill()}
+function draw(ms){
+  const t=ms/1000,rot=t*.45;x.clearRect(0,0,W,H);
+  let g=x.createRadialGradient(cx,top_+TH,0,cx,top_+TH,R*1.5);g.addColorStop(0,'rgba(255,196,90,.28)');g.addColorStop(1,'rgba(255,196,90,0)');
+  x.save();x.translate(0,(top_+TH)*.75);x.scale(1,.25);x.fillStyle=g;x.fillRect(0,0,W,(top_+TH)*2);x.restore();
+  x.fillStyle='#fff';for(const f of snow){x.globalAlpha=.3+f.r/4;x.beginPath();x.arc(f.x+Math.sin(t+f.t)*9,f.y,f.r,0,7);x.fill();f.y+=f.v;if(f.y>H){f.y=-4;f.x=rnd(0,W)}}
+  const pr=parts.map(p=>{const a=p.a+rot,z=Math.sin(a)*p.r,k=600/(600+z);return{p,z,k,X:cx+Math.cos(a)*p.r*k,Y:top_+p.y}}).sort((a,b)=>b.z-a.z);
+  x.textAlign='center';x.textBaseline='middle';
+  for(const{p,z,k,X,Y}of pr){const depth=z>0?1-.55*z/(R+14):1;
+    if(p.leaf!==undefined){x.globalAlpha=Math.max(.3,depth)*(.88+.12*Math.sin(t*2+p.t));const w=p.s*k*5.82,h=w*.28125;x.save();x.translate(X,Y);x.rotate(p.tilt);x.drawImage(leaves[p.leaf],-w/2,-h/2,w,h);x.restore()}
+    else{x.globalAlpha=p.al*depth*(.75+.25*Math.sin(t*3+p.t));const s=p.s*k*2;x.drawImage(p.img(),X-s/2,Y-s/2,s,s)}}
+  // ngôi sao
+  x.globalAlpha=.8+.2*Math.sin(t*2.5);x.drawImage(gold,cx-55,top_-69,110,110);
+  x.globalAlpha=1;x.fillStyle='#ffe9a8';star(cx,top_-14,20,8.5);
+  requestAnimationFrame(draw);
+}
+addEventListener('resize',build);build();requestAnimationFrame(draw);
+
+// hiệu ứng viết tay: hiện từng chữ cái, hết dòng này tới dòng kia
+function split(el){[...el.childNodes].forEach(n=>{
+  if(n.nodeType===1){if(n.tagName!=='BR')split(n);return}
+  const f=document.createDocumentFragment();
+  n.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w))return f.append(w);
+    const b=document.createElement('span');b.style.display='inline-block';
+    w.normalize('NFC').match(/.\p{M}*/gu).forEach(ch=>{const i=document.createElement('span');i.textContent=ch;i.style.display='inline-block';i.dataset.ch='';b.append(i)});f.append(b)});
+  n.replaceWith(f)})}
+function write(sel,step){let d=.4;document.querySelectorAll(sel).forEach(el=>{
+  if(!el.dataset.split){split(el);el.dataset.split=1}
+  el.querySelectorAll('[data-ch]').forEach(i=>{i.classList.remove('ch');void i.offsetWidth;i.style.animationDelay=d+'s';i.classList.add('ch');d+=step});d+=.25})}
+write('.foot h1, .foot p',.06);
+// Nhạc Noel tự tổng hợp: Jingle Bells rồi Silent Night (giai điệu cổ điển)
+const jingle='E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,E4 1,D4 1,D4 1,E4 1,D4 2,G4 2';
+const night='G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 6';
+const parse=(str,beat)=>str.split(',').map(n=>{const[k,d]=n.split(' ');const semi={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[k[0]]+(k[1]-4)*12;return[440*2**(semi/12),d*beat]});
+const song=[...parse(jingle,.3),[0,1],...parse(night,.5),[0,1.5]];
+let ac,out,i=0,next=0,muted=false;
+
+function bell(f,at,d){[[1,.16],[2,.05],[3,.015]].forEach(([m,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+d+.5);o.connect(g).connect(out);o.start(at);o.stop(at+d+.55)})}
+function play(){while(next<ac.currentTime+1.5){const[f,d]=song[i++%song.length];if(f)bell(f,next,d);next+=d}}
+const mute=document.getElementById('mute');
+function start(){if(ac)return;
+  try{const A=window.AudioContext||window.webkitAudioContext;ac=new A();out=ac.createGain();out.connect(ac.destination);ac.resume();next=ac.currentTime+.2;play();setInterval(play,400);mute.textContent='🔊'}catch(e){mute.style.display='none'}}
+addEventListener('click',e=>{if(e.target!==mute)start()});
+mute.onclick=()=>{if(!ac)return start();muted=!muted;out.gain.value=muted?0:1;mute.textContent=muted?'🔇':'🔊'};
+</script>
+</body>
+</html>
