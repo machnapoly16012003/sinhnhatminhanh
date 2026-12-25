@@ -1108,3 +1108,36 @@
 .animate-voice-curtain-fade {
   animation: voiceCurtainFade 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* Custom tactile seek slider for "Voice của Đạt" */
+.voice-seek-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #1e0b10;
+  box-shadow: 0 2px 0 #1e0b10, 0 0 10px rgba(255, 77, 136, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.voice-seek-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.voice-seek-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #1e0b10;
+  box-shadow: 0 2px 0 #1e0b10, 0 0 10px rgba(255, 77, 136, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.voice-seek-slider::-moz-range-thumb:hover {
+  transform: scale(1.18);
+}

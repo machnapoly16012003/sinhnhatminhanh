@@ -33,6 +33,14 @@ const INTRO_RING_BARS = Array.from({ length: 20 }, (_, i) => ({
   delay: ((i % 6) * 0.09).toFixed(2),
 }));
 
+function formatTime(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const total = Math.floor(sec);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
 function seeded(n: number) {
   const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
   return x - Math.floor(x);
@@ -46,7 +54,14 @@ export const VoiceOfDatPage: React.FC<VoiceOfDatPageProps> = ({
   const [phase, setPhase] = useState<'opening' | 'fading' | 'open'>('opening');
   const [introKey, setIntroKey] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const progressPct = useMemo(
+    () => (duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0),
+    [currentTime, duration]
+  );
 
   // Grand opening soundwave reveal sequence
   useEffect(() => {
@@ -66,6 +81,9 @@ export const VoiceOfDatPage: React.FC<VoiceOfDatPageProps> = ({
   // Pause hidden video cleanly when leaving this screen
   useEffect(() => {
     const el = videoRef.current;
+    if (el && Number.isFinite(el.duration) && el.duration > 0) {
+      setDuration(el.duration);
+    }
     return () => {
       if (el) {
         el.pause();
@@ -122,6 +140,17 @@ export const VoiceOfDatPage: React.FC<VoiceOfDatPageProps> = ({
     }
   }, [onStartVoice]);
 
+  const handleSeek = useCallback(
+    (value: number) => {
+      const el = videoRef.current;
+      if (!el || duration <= 0) return;
+      const next = Math.max(0, Math.min(duration, value));
+      el.currentTime = next;
+      setCurrentTime(next);
+    },
+    [duration]
+  );
+
   const handleReplayIntro = useCallback(() => {
     soundBox.voiceChime();
     videoRef.current?.pause();
@@ -151,10 +180,22 @@ export const VoiceOfDatPage: React.FC<VoiceOfDatPageProps> = ({
         aria-hidden="true"
         tabIndex={-1}
         className="pointer-events-none fixed -left-[9999px] h-0 w-0 opacity-0"
+        onLoadedMetadata={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d) && d > 0) setDuration(d);
+        }}
+        onDurationChange={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d) && d > 0) setDuration(d);
+        }}
+        onTimeUpdate={(e) => {
+          setCurrentTime(e.currentTarget.currentTime);
+        }}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => {
           setIsPlaying(false);
+          setCurrentTime(0);
           if (videoRef.current) {
             videoRef.current.currentTime = 0;
           }
@@ -334,8 +375,8 @@ export const VoiceOfDatPage: React.FC<VoiceOfDatPageProps> = ({
             </div>
           </div>
 
-          {/* ONLY PLAY BUTTON + purely decorative sound-wave visualizer bars */}
-          <div className="flex flex-col items-center">
+          {/* Play Button + decorative sound-wave bars + seekable progress bar */}
+          <div className="flex w-full flex-col items-center">
             <div className="flex items-center justify-center gap-3.5 sm:gap-4">
               {/* Left decorative sound waves */}
               <div className="flex h-11 items-center gap-[3.5px]" aria-hidden="true">
@@ -403,6 +444,32 @@ export const VoiceOfDatPage: React.FC<VoiceOfDatPageProps> = ({
                   />
                 ))}
               </div>
+            </div>
+
+            {/* Seek bar (tua đi / tua lại) */}
+            <div className="mt-4 flex w-full items-center gap-2.5 px-1">
+              <span className="w-9 shrink-0 font-retro-mono text-[10.5px] font-bold text-[#6e101f]">
+                {formatTime(currentTime)}
+              </span>
+
+              <input
+                type="range"
+                min={0}
+                max={duration > 0 ? duration : 1}
+                step={0.05}
+                value={duration > 0 ? Math.min(currentTime, duration) : 0}
+                onChange={(e) => handleSeek(Number(e.target.value))}
+                disabled={duration <= 0}
+                aria-label="Thanh tua voice"
+                className="voice-seek-slider h-2.5 w-full cursor-pointer appearance-none rounded-full border-[1.5px] border-[#1e0b10] disabled:cursor-default disabled:opacity-60"
+                style={{
+                  background: `linear-gradient(to right, #ff4d88 0%, #a855f7 ${progressPct}%, #f5e6f2 ${progressPct}%, #f5e6f2 100%)`,
+                }}
+              />
+
+              <span className="w-9 shrink-0 text-right font-retro-mono text-[10.5px] font-bold text-[#8c5a6c]">
+                {formatTime(duration)}
+              </span>
             </div>
 
             {errorMsg && (
