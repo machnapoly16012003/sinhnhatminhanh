@@ -956,3 +956,155 @@
 .animate-tree-title-fade {
   animation: treeTitleFade 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* =========================================================
+   "Voice của Đạt" Soundwave Portal & Opening Curtain Animations
+   ========================================================= */
+@keyframes voiceWaveArcPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes voiceBtnPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes voiceCardRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+@keyframes voicePortalExpand {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.06);
+  }
+  40% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(22);
+  }
+}
+
+@keyframes voiceIntroRing {
+  0% {
+    transform: scale(0.42);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(3.9);
+    opacity: 0;
+  }
+}
+
+@keyframes voiceIntroShoot {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--vx)), calc(-50% + var(--vy))) scale(var(--vs, 1)) rotate(var(--vr, 90deg));
+    opacity: 0;
+  }
+}
+
+@keyframes voiceOrbPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-18deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes voiceTitleIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.92);
+    letter-spacing: 0.16em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: 0.04em;
+  }
+}
+
+@keyframes voiceCurtainFade {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(4px);
+    pointer-events: none;
+  }
+}
+
+.animate-voice-wave-arc {
+  animation: voiceWaveArcPulse 1.6s ease-in-out infinite;
+}
+
+.animate-voice-btn-pulse {
+  animation: voiceBtnPulse 1.45s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-voice-card-ring {
+  animation: voiceCardRing 1.7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-voice-portal {
+  animation: voicePortalExpand 0.7s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.animate-voice-intro-ring {
+  animation: voiceIntroRing 1.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-voice-orb-pop {
+  animation: voiceOrbPop 0.75s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.animate-voice-title-in {
+  animation: voiceTitleIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+.animate-voice-curtain-fade {
+  animation: voiceCurtainFade 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

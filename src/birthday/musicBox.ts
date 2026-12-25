@@ -92,6 +92,25 @@ class SoundBox {
     });
   }
 
+  public voiceChime() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Warm dreamy studio swell for opening "Voice của Đạt"
+    const arp: Array<[number, number, number]> = [
+      [440.0, 0, 0.55],
+      [554.37, 0.08, 0.6],
+      [659.25, 0.16, 0.68],
+      [880.0, 0.25, 0.78],
+      [1108.73, 0.35, 0.88],
+      [1318.5, 0.46, 0.98],
+    ];
+    arp.forEach(([f, offset, dur]) => {
+      this.playTone(f, dur, now + offset, 0.048, 'sine');
+      this.playTone(f * 1.5, dur * 0.35, now + offset, 0.012, 'triangle');
+    });
+  }
+
   public toggleMusic(): boolean {
     if (this.playing) {
       this.stopMusic();

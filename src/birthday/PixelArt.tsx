@@ -560,6 +560,66 @@ export const PixelChristmasTree: React.FC<{ className?: string }> = ({ className
   </svg>
 );
 
+/* Retro Studio Voice Recorder / Microphone Icon ("Voice của Đạt") */
+export const PixelVoiceRecorder: React.FC<{ className?: string }> = ({ className = 'w-20 h-20' }) => (
+  <svg viewBox="0 0 40 40" className={className} aria-label="Voice ghi âm">
+    {/* Animated outer sound-wave arcs */}
+    <g className="animate-voice-wave-arc" style={{ transformOrigin: '20px 15px' }}>
+      <path d="M9.5 10.5 A11.5 11.5 0 0 0 9.5 20.5" fill="none" stroke="#ff4d88" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M30.5 10.5 A11.5 11.5 0 0 1 30.5 20.5" fill="none" stroke="#ff4d88" strokeWidth="1.9" strokeLinecap="round" />
+    </g>
+    <g className="animate-voice-wave-arc" style={{ transformOrigin: '20px 15px', animationDelay: '0.35s' }}>
+      <path d="M6.2 7.5 A15.5 15.5 0 0 0 6.2 23.5" fill="none" stroke="#a855f7" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
+      <path d="M33.8 7.5 A15.5 15.5 0 0 1 33.8 23.5" fill="none" stroke="#a855f7" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
+    </g>
+
+    {/* Little blinking REC dot */}
+    <circle cx="32.5" cy="6.5" r="2.6" fill="#ff2e63" stroke="#1e0b10" strokeWidth="1.3" className="animate-pulse" />
+
+    {/* Mic stand base & stem */}
+    <path d="M13 34.5 h14" stroke="#1e0b10" strokeWidth="3.8" strokeLinecap="round" />
+    <path d="M13.5 34.5 h13" stroke="#ff85b3" strokeWidth="1.8" strokeLinecap="round" />
+    <rect x="18.3" y="27.5" width="3.4" height="6.8" fill="#4f4668" stroke="#1e0b10" strokeWidth="1.7" />
+
+    {/* U-shaped cradle around mic */}
+    <path
+      d="M12.2 17.5 C12.2 28.2, 27.8 28.2, 27.8 17.5"
+      fill="none"
+      stroke="#1e0b10"
+      strokeWidth="3.6"
+      strokeLinecap="round"
+    />
+    <path
+      d="M12.2 17.5 C12.2 28.2, 27.8 28.2, 27.8 17.5"
+      fill="none"
+      stroke="#ff9ec2"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+
+    {/* Studio microphone capsule */}
+    <rect x="14.2" y="5.8" width="11.6" height="17.4" rx="5.8" fill="#fff0f6" stroke="#1e0b10" strokeWidth="2.1" />
+    {/* Top pink-rose mesh gradient cap */}
+    <path
+      d="M15.3 14.5 V11.6 A4.7 4.7 0 0 1 24.7 11.6 V14.5 Z"
+      fill="#ff7aa8"
+    />
+    {/* Crisp grille lines */}
+    <line x1="15.5" y1="10.2" x2="24.5" y2="10.2" stroke="#1e0b10" strokeWidth="1.3" strokeLinecap="round" />
+    <line x1="15.2" y1="13" x2="24.8" y2="13" stroke="#1e0b10" strokeWidth="1.3" strokeLinecap="round" />
+    <line x1="15.5" y1="15.8" x2="24.5" y2="15.8" stroke="#c084fc" strokeWidth="1.3" strokeLinecap="round" />
+    <line x1="16.2" y1="18.6" x2="23.8" y2="18.6" stroke="#c084fc" strokeWidth="1.3" strokeLinecap="round" />
+
+    {/* Tiny glossy shine on mic */}
+    <rect x="16.4" y="7.8" width="1.8" height="4.2" rx="0.9" fill="#ffffff" opacity="0.72" />
+
+    {/* Tiny sparkle accent top-left */}
+    <g className="animate-twinkle-star" style={{ transformOrigin: '7.5px 6px' }}>
+      <path d="M7.5 3.5 v5 M5 6 h5" stroke="#ffd166" strokeWidth="1.6" strokeLinecap="round" />
+    </g>
+  </svg>
+);
+
 /* Pixel star (for Image 2) */
 export const PixelStar: React.FC<{ color: string; size?: number; className?: string; style?: React.CSSProperties }> = ({
   color,

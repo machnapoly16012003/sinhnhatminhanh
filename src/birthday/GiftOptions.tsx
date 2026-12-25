@@ -8,10 +8,11 @@ import {
   PixelLetter,
   PixelMysteryBox,
   PixelVinyl,
+  PixelVoiceRecorder,
 } from './PixelArt';
 import { soundBox } from './musicBox';
 
-type OptionId = 'music' | 'camera' | 'letter' | 'tree' | 'mystery';
+type OptionId = 'music' | 'camera' | 'tamsu' | 'letter' | 'tree' | 'mystery';
 
 interface GiftOptionItem {
   id: OptionId;
@@ -46,7 +47,18 @@ const GIFT_OPTIONS: GiftOptionItem[] = [
     badgeColor: '#e0f4ff',
     ringColor: '#56b4f5',
     icon: <PixelCamera className="h-11 w-11 sm:h-15 sm:w-15" />,
-    angleDeg: -18,
+    angleDeg: -30,
+  },
+  {
+    id: 'tamsu',
+    label: 'Voice',
+    subtitle: 'Voice của Đạt 🎙️',
+    modalTitle: 'Voice của Đạt',
+    modalDesc: 'Một đoạn ghi âm đặc biệt từ Đạt dành riêng cho Minh Anh nè.',
+    badgeColor: '#fde4f3',
+    ringColor: '#c084fc',
+    icon: <PixelVoiceRecorder className="h-11 w-11 sm:h-15 sm:w-15" />,
+    angleDeg: 30,
   },
   {
     id: 'tree',
@@ -57,7 +69,7 @@ const GIFT_OPTIONS: GiftOptionItem[] = [
     badgeColor: '#dffaf0',
     ringColor: '#2ec47b',
     icon: <PixelChristmasTree className="h-12 w-12 sm:h-16 sm:w-16" />,
-    angleDeg: 54,
+    angleDeg: 90,
   },
   {
     id: 'letter',
@@ -68,7 +80,7 @@ const GIFT_OPTIONS: GiftOptionItem[] = [
     badgeColor: '#fff1d9',
     ringColor: '#ff9f43',
     icon: <PixelLetter className="h-11 w-11 sm:h-15 sm:w-15" />,
-    angleDeg: 126,
+    angleDeg: 150,
   },
   {
     id: 'mystery',
@@ -79,13 +91,14 @@ const GIFT_OPTIONS: GiftOptionItem[] = [
     badgeColor: '#f1e5ff',
     ringColor: '#b07dff',
     icon: <PixelMysteryBox className="h-11 w-11 sm:h-15 sm:w-15" />,
-    angleDeg: 198,
+    angleDeg: 210,
   },
 ];
 
 interface ClickBurstParticle {
   id: number;
-  kind: 'sparkle' | 'star' | 'snow' | 'dot';
+  kind: 'sparkle' | 'star' | 'snow' | 'dot' | 'note' | 'heart';
+  symbol?: string;
   color: string;
   size: number;
   tx: number;
@@ -104,6 +117,7 @@ function seeded(n: number) {
 interface GiftOptionsProps {
   onOpenMystery: () => void;
   onOpenCamera: () => void;
+  onOpenVoiceNote: () => void;
   onOpenLetter: () => void;
   onOpenMusic: () => void;
   onOpenTree: () => void;
@@ -112,6 +126,7 @@ interface GiftOptionsProps {
 export const GiftOptions: React.FC<GiftOptionsProps> = ({
   onOpenMystery,
   onOpenCamera,
+  onOpenVoiceNote,
   onOpenLetter,
   onOpenMusic,
   onOpenTree,
@@ -120,15 +135,22 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
   const [isPaused, setIsPaused] = useState(false);
   const [selected, setSelected] = useState<GiftOptionItem | null>(null);
   const [treeBurstOrigin, setTreeBurstOrigin] = useState<{ x: number; y: number } | null>(null);
+  const [voiceBurstOrigin, setVoiceBurstOrigin] = useState<{ x: number; y: number } | null>(null);
   const treeTimerRef = useRef<number | null>(null);
+  const voiceTimerRef = useRef<number | null>(null);
 
   const isTreeOpening = treeBurstOrigin !== null;
-  const orbitStopped = isPaused || hoveredId !== null || selected !== null || isTreeOpening;
+  const isVoiceOpening = voiceBurstOrigin !== null;
+  const isOpeningPortal = isTreeOpening || isVoiceOpening;
+  const orbitStopped = isPaused || hoveredId !== null || selected !== null || isOpeningPortal;
 
   useEffect(() => {
     return () => {
       if (treeTimerRef.current !== null) {
         window.clearTimeout(treeTimerRef.current);
+      }
+      if (voiceTimerRef.current !== null) {
+        window.clearTimeout(voiceTimerRef.current);
       }
     };
   }, []);
@@ -155,8 +177,36 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
     });
   }, []);
 
+  const voiceBurstParticles = useMemo<ClickBurstParticle[]>(() => {
+    const colors = ['#ff7aa8', '#c084fc', '#ffe066', '#7ce8ff', '#ff9ec2', '#ffffff'];
+    return Array.from({ length: 30 }, (_, i) => {
+      const angle = (i / 30) * Math.PI * 2 + (seeded(i + 15) - 0.5) * 0.25;
+      const dist = 82 + seeded(i + 27) * 165;
+      const kind: ClickBurstParticle['kind'] =
+        i % 5 === 0 ? 'note' : i % 4 === 0 ? 'heart' : i % 3 === 0 ? 'sparkle' : 'dot';
+      return {
+        id: i,
+        kind,
+        symbol: i % 2 === 0 ? '♪' : '♫',
+        color: colors[i % colors.length],
+        size:
+          kind === 'note'
+            ? 20 + Math.round(seeded(i + 33) * 10)
+            : kind === 'sparkle'
+            ? 16 + Math.round(seeded(i + 41) * 10)
+            : 12 + Math.round(seeded(i + 51) * 6),
+        tx: Math.round(Math.cos(angle) * dist),
+        ty: Math.round(Math.sin(angle) * dist),
+        scale: 0.78 + seeded(i + 63) * 0.65,
+        rot: Math.round((seeded(i + 77) - 0.5) * 160),
+        delay: Number((seeded(i + 89) * 0.1).toFixed(3)),
+        duration: Number((0.58 + seeded(i + 101) * 0.26).toFixed(3)),
+      };
+    });
+  }, []);
+
   const handleTreeClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (isTreeOpening) return;
+    if (isOpeningPortal) return;
     soundBox.christmasChime();
     const rect = e.currentTarget.getBoundingClientRect();
     setTreeBurstOrigin({
@@ -166,6 +216,19 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
     treeTimerRef.current = window.setTimeout(() => {
       onOpenTree();
     }, 680);
+  };
+
+  const handleVoiceClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (isOpeningPortal) return;
+    soundBox.voiceChime();
+    const rect = e.currentTarget.getBoundingClientRect();
+    setVoiceBurstOrigin({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+    voiceTimerRef.current = window.setTimeout(() => {
+      onOpenVoiceNote();
+    }, 700);
   };
 
   return (
@@ -236,7 +299,7 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
         <div className="mx-auto mb-1.5 inline-flex items-center gap-2 rounded-full border-2 border-[#5d2038] bg-white/90 px-4 py-1 shadow-[0_3px_0_rgba(93,32,56,0.18)]">
           <PixelHeart filled color="#ff4d88" className="h-3.5 w-3.5" />
           <span className="font-retro-mono text-[10px] font-bold tracking-[0.14em] text-[#8c2d52] uppercase sm:text-[11px]">
-            5 Món Quà Sinh Nhật
+            6 Món Quà Sinh Nhật
           </span>
           <PixelHeart filled color="#ff4d88" className="h-3.5 w-3.5" />
         </div>
@@ -272,6 +335,7 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
           {GIFT_OPTIONS.map((opt) => {
             const isHovered = hoveredId === opt.id;
             const isTree = opt.id === 'tree';
+            const isVoice = opt.id === 'tamsu';
             const rad = (opt.angleDeg * Math.PI) / 180;
             const leftPct = 50 + Math.cos(rad) * 50;
             const topPct = 50 + Math.sin(rad) * 50;
@@ -286,7 +350,7 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
                 <div className="orbit-item-upright">
                   <button
                     type="button"
-                    disabled={isTreeOpening}
+                    disabled={isOpeningPortal}
                     onMouseEnter={() => setHoveredId(opt.id)}
                     onMouseLeave={() => setHoveredId(null)}
                     onFocus={() => setHoveredId(opt.id)}
@@ -294,6 +358,10 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
                     onClick={(e) => {
                       if (opt.id === 'tree') {
                         handleTreeClick(e);
+                        return;
+                      }
+                      if (opt.id === 'tamsu') {
+                        handleVoiceClick(e);
                         return;
                       }
                       soundBox.click();
@@ -334,17 +402,41 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
                       </>
                     )}
 
+                    {/* Extra dreamy rose-violet aura shimmer on the Voice option */}
+                    {isVoice && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -top-2 h-22 w-22 rounded-full transition-opacity duration-300 sm:h-28 sm:w-28"
+                          style={{
+                            background:
+                              'radial-gradient(circle, rgba(255,122,168,0.58) 0%, rgba(192,132,252,0.34) 52%, transparent 74%)',
+                            opacity: isHovered || isVoiceOpening ? 1 : 0.52,
+                            filter: 'blur(5px)',
+                          }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="animate-twinkle-star pointer-events-none absolute -top-2 -right-2 z-20 h-4 w-4 sm:h-5 sm:w-5"
+                        >
+                          <FourPointSparkle color="#ff7aa8" className="h-full w-full drop-shadow-[0_0_6px_rgba(255,122,168,0.95)]" />
+                        </span>
+                      </>
+                    )}
+
                     {/* Glowing ring badge */}
                     <div
                       className={`relative z-10 flex h-17 w-17 items-center justify-center rounded-full border-[3px] border-[#1e0b10] transition-all duration-200 sm:h-24 sm:w-24 ${
-                        isTree && isTreeOpening ? 'animate-tree-badge-pop' : ''
+                        (isTree && isTreeOpening) || (isVoice && isVoiceOpening) ? 'animate-tree-badge-pop' : ''
                       }`}
                       style={{
                         background: isTree
                           ? 'radial-gradient(circle at 35% 28%, #f4fff9 0%, #c8f7df 60%, #9ee8c5 100%)'
+                          : isVoice
+                          ? 'radial-gradient(circle at 32% 28%, #fff5fa 0%, #ffd6eb 58%, #ead4ff 100%)'
                           : opt.badgeColor,
                         transform:
-                          isTree && isTreeOpening
+                          (isTree && isTreeOpening) || (isVoice && isVoiceOpening)
                             ? undefined
                             : isHovered
                             ? 'scale(1.15) translateY(-5px)'
@@ -352,9 +444,13 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
                         boxShadow: isHovered
                           ? isTree
                             ? `0 8px 0 #1e0b10, 0 0 0 6px #ffd16677, 0 0 28px rgba(46,196,123,0.55), 0 12px 26px rgba(20,60,40,0.28)`
+                            : isVoice
+                            ? `0 8px 0 #1e0b10, 0 0 0 6px #c084fc77, 0 0 28px rgba(255,77,136,0.52), 0 12px 26px rgba(93,24,80,0.28)`
                             : `0 8px 0 #1e0b10, 0 0 0 6px ${opt.ringColor}55, 0 12px 26px rgba(93,32,56,0.28)`
                           : isTree
                           ? '0 5px 0 #1e0b10, 0 0 18px rgba(46,196,123,0.34), 0 8px 18px rgba(20,60,40,0.16)'
+                          : isVoice
+                          ? '0 5px 0 #1e0b10, 0 0 18px rgba(255,105,180,0.36), 0 8px 18px rgba(93,24,80,0.18)'
                           : '0 5px 0 #1e0b10, 0 8px 18px rgba(93,32,56,0.14)',
                       }}
                     >
@@ -366,13 +462,15 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
                       className={`relative z-10 mt-1.5 whitespace-nowrap rounded-full border-2 border-[#1e0b10] px-2 py-0.5 font-retro-mono text-[9.5px] font-bold shadow-[0_2px_0_#1e0b10] transition-all duration-200 sm:px-2.5 sm:text-[11px] ${
                         isTree
                           ? 'bg-gradient-to-r from-[#fffdf0] to-[#e4fff2] text-[#115e3b]'
+                          : isVoice
+                          ? 'bg-gradient-to-r from-[#fff0f7] to-[#f3e8ff] text-[#6e1f60]'
                           : 'bg-white text-[#3d1526]'
                       }`}
                       style={{
                         transform: isHovered ? 'scale(1.06)' : 'scale(1)',
                       }}
                     >
-                      {isTree ? '🎄 Cây thông' : opt.label}
+                      {isTree ? '🎄 Cây thông' : isVoice ? '🎙 Voice' : opt.label}
                     </span>
                   </button>
                 </div>
@@ -458,6 +556,95 @@ export const GiftOptions: React.FC<GiftOptionsProps> = ({
                     fill={p.color}
                   />
                 </svg>
+              ) : (
+                <span
+                  className="block h-full w-full rounded-full"
+                  style={{
+                    backgroundColor: p.color,
+                    boxShadow: `0 0 10px ${p.color}`,
+                  }}
+                />
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Acoustic Rose-Violet Burst & Portal Transition when clicking "Voice" */}
+      {voiceBurstOrigin && (
+        <div
+          className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+          aria-hidden="true"
+        >
+          {/* Expanding velvet rose-violet portal bridging seamlessly into VoiceOfDatPage intro */}
+          <div
+            className="animate-voice-portal absolute h-24 w-24 rounded-full"
+            style={{
+              left: voiceBurstOrigin.x,
+              top: voiceBurstOrigin.y,
+              background:
+                'radial-gradient(circle, rgba(255,158,194,0.96) 0%, rgba(192,132,252,0.92) 22%, rgba(77,25,77,0.98) 50%, rgba(18,6,28,1) 76%)',
+            }}
+          />
+
+          {/* Concentric sound-wave shockwave rings */}
+          <span
+            className="animate-tree-shockwave absolute h-28 w-28 rounded-full border-[3px] border-[#ff85b3]"
+            style={{
+              left: voiceBurstOrigin.x,
+              top: voiceBurstOrigin.y,
+              boxShadow: '0 0 26px rgba(255,133,179,0.88), inset 0 0 18px rgba(255,133,179,0.55)',
+            }}
+          />
+          <span
+            className="animate-tree-shockwave absolute h-24 w-24 rounded-full border-[2.5px] border-[#c084fc]"
+            style={{
+              left: voiceBurstOrigin.x,
+              top: voiceBurstOrigin.y,
+              animationDelay: '0.1s',
+              boxShadow: '0 0 24px rgba(192,132,252,0.85)',
+            }}
+          />
+          <span
+            className="animate-tree-shockwave absolute h-20 w-20 rounded-full border-[2px] border-[#7ce8ff]"
+            style={{
+              left: voiceBurstOrigin.x,
+              top: voiceBurstOrigin.y,
+              animationDelay: '0.2s',
+              boxShadow: '0 0 20px rgba(124,232,255,0.8)',
+            }}
+          />
+
+          {/* Radiating musical notes, hearts, sparkles & glowing dots */}
+          {voiceBurstParticles.map((p) => (
+            <span
+              key={p.id}
+              className="absolute flex items-center justify-center font-bold"
+              style={
+                {
+                  left: voiceBurstOrigin.x,
+                  top: voiceBurstOrigin.y,
+                  width: `${p.size}px`,
+                  height: `${p.size}px`,
+                  color: p.color,
+                  fontSize: `${p.size}px`,
+                  '--tx': `${p.tx}px`,
+                  '--ty': `${p.ty}px`,
+                  '--ts': p.scale,
+                  '--tr': `${p.rot}deg`,
+                  animation: `treeSparkShoot ${p.duration}s cubic-bezier(0.16, 1, 0.3, 1) ${p.delay}s forwards`,
+                } as React.CSSProperties
+              }
+            >
+              {p.kind === 'sparkle' ? (
+                <FourPointSparkle
+                  color={p.color}
+                  className="h-full w-full drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+                />
+              ) : p.kind === 'heart' ? (
+                <PixelHeart filled color={p.color} className="h-full w-full" />
+              ) : p.kind === 'note' ? (
+                <span className="drop-shadow-[0_0_8px_rgba(255,158,194,0.95)]">{p.symbol}</span>
               ) : (
                 <span
                   className="block h-full w-full rounded-full"

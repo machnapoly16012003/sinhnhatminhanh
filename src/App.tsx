@@ -8,15 +8,16 @@ import { LetterWishesPage } from './birthday/LetterWishesPage';
 import { MusicPlaylistPage } from './birthday/MusicPlaylistPage';
 import { MysteryGiftPage } from './birthday/MysteryGiftPage';
 import { RetroDialogs } from './birthday/RetroDialogs';
+import { VoiceOfDatPage } from './birthday/VoiceOfDatPage';
 import { soundBox } from './birthday/musicBox';
 
-type Stage = 'envelope' | 'dialogs' | 'birthday' | 'options' | 'music' | 'voice' | 'letter' | 'tree' | 'mystery';
+type Stage = 'envelope' | 'dialogs' | 'birthday' | 'options' | 'music' | 'voice' | 'tamsu' | 'letter' | 'tree' | 'mystery';
 
 const STAGE_ORDER: Array<{ id: Stage; label: string }> = [
   { id: 'envelope', label: '1. Thư mật' },
   { id: 'dialogs', label: '2. Lời chúc' },
   { id: 'birthday', label: '3. Happy Birthday' },
-  { id: 'options', label: '4. 5 Món quà' },
+  { id: 'options', label: '4. 6 Món quà' },
   { id: 'mystery', label: '5. Hộp bí ẩn' },
 ];
 
@@ -77,6 +78,7 @@ export function App() {
         <GiftOptions
           onOpenMystery={() => setStage('mystery')}
           onOpenCamera={() => setStage('voice')}
+          onOpenVoiceNote={() => setStage('tamsu')}
           onOpenLetter={() => setStage('letter')}
           onOpenMusic={() => setStage('music')}
           onOpenTree={() => setStage('tree')}
@@ -95,6 +97,16 @@ export function App() {
 
       {stage === 'voice' && (
         <DatVoicePage
+          onBack={() => setStage('options')}
+          onStartVoice={() => {
+            soundBox.stopMusic();
+            setMusicOn(false);
+          }}
+        />
+      )}
+
+      {stage === 'tamsu' && (
+        <VoiceOfDatPage
           onBack={() => setStage('options')}
           onStartVoice={() => {
             soundBox.stopMusic();
@@ -147,6 +159,7 @@ export function App() {
         !inDarkBouquet &&
         stage !== 'music' &&
         stage !== 'voice' &&
+        stage !== 'tamsu' &&
         stage !== 'letter' &&
         stage !== 'tree' && (
         <nav
